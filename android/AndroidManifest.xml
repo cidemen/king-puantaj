@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="app.kingpuantaj">
+  <!-- no permissions at all: the app cannot use the internet -->
+  <application android:label="King Puantaj" android:icon="@mipmap/icon" android:theme="@style/King" android:allowBackup="true" android:hasCode="true">
+    <activity android:name=".Main" android:exported="true" android:launchMode="singleTask" android:screenOrientation="portrait" android:windowSoftInputMode="adjustResize"
+      android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode|density|fontScale|locale|layoutDirection">
+      <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+    </activity>
+    <provider android:name=".Pictures" android:authorities="app.kingpuantaj.pictures" android:exported="false" android:grantUriPermissions="true"/>
+  </application>
+</manifest>

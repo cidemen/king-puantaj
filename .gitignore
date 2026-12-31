@@ -1,0 +1,9 @@
+android/keys/
+android/build/
+android/tools/
+*.apk
+table/data.json*
+table/server.log
+PLAN.md
+.DS_Store
+__pycache__/
