@@ -10,12 +10,27 @@ import android.view.*;
 import android.webkit.*;
 import android.widget.FrameLayout;
 import java.io.*;
+import java.util.concurrent.*;
+import org.json.JSONObject;
 
 /** One screen: shows the web page packed in the app, with the phone's own web engine. */
 public class Main extends Activity {
   static final String HOST = "king.app.invalid"; // never leaves the phone: every request is answered from the app's files
   WebView web;
   FrameLayout frame;
+  /** the other phones at the table, when this one holds the game */
+  final Table table = new Table(new Table.App() {
+    public InputStream open(String asset) throws IOException { return getAssets().open(asset); }
+    public int act(String json) {
+      int[] code = {503};
+      CountDownLatch done = new CountDownLatch(1);
+      runOnUiThread(() -> web.evaluateJavascript("window.kingDo ? kingDo(" + JSONObject.quote(json) + ") : 503", r -> { try { code[0] = Integer.parseInt(r); } catch (NumberFormatException e) { } done.countDown(); }));
+      try { done.await(5, TimeUnit.SECONDS); } catch (InterruptedException e) { }
+      return code[0];
+    }
+    public void screens(String json) { runOnUiThread(() -> web.evaluateJavascript("window.kingScreens && kingScreens(" + json + ")", null)); }
+  });
+  volatile boolean hosting = false;
 
   @Override protected void onCreate(Bundle saved) {
     super.onCreate(saved);
@@ -59,21 +74,25 @@ public class Main extends Activity {
 
   WebResourceResponse file(Uri u) {
     String p = u.getPath() == null ? "" : u.getPath().replaceFirst("^/", "");
-    String type = p.endsWith(".html") ? "text/html" : p.endsWith(".js") ? "text/javascript" : p.endsWith(".css") ? "text/css" : p.endsWith(".svg") ? "image/svg+xml" : p.endsWith(".woff2") ? "font/woff2" : "";
+    String type = Table.type(p);
     if (HOST.equals(u.getHost()) && !type.isEmpty()) try { return new WebResourceResponse(type, type.startsWith("text") ? "utf-8" : null, getAssets().open(p)); } catch (IOException e) { }
     return new WebResourceResponse("text/plain", "utf-8", 404, "Not found", null, new ByteArrayInputStream(new byte[0]));
   }
 
   @Override public void onBackPressed() { web.evaluateJavascript("window.kingBack ? kingBack() : false", r -> { if (!"true".equals(r)) finish(); }); }
-  @Override protected void onPause() { super.onPause(); web.onPause(); }
+  @Override protected void onPause() { super.onPause(); if (!hosting) web.onPause(); }
   @Override protected void onResume() { super.onResume(); web.onResume(); }
-  @Override protected void onDestroy() { frame.removeAllViews(); web.destroy(); super.onDestroy(); }
+  @Override protected void onDestroy() { table.stop(); frame.removeAllViews(); web.destroy(); super.onDestroy(); }
 
   /** what the page may ask of the phone */
   class Bridge {
     @JavascriptInterface public void awake(boolean on) {
       runOnUiThread(() -> { if (on) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); });
     }
+    @JavascriptInterface public void hostStart() { hosting = true; table.start(); }
+    @JavascriptInterface public void hostStop() { hosting = false; table.stop(); }
+    @JavascriptInterface public String address() { return Table.address(); }
+    @JavascriptInterface public void publish(String json) { table.publish(json); }
     @JavascriptInterface public void tap() { runOnUiThread(() -> web.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)); }
     @JavascriptInterface public void share(String png, String name) {
       File f = new File(getCacheDir(), "king.png"); // always the same file, so shared pictures never pile up

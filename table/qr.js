@@ -1,7 +1,8 @@
 // QR code as an SVG path, for short addresses (up to 42 letters). Versions 1-3, error correction M, one block
+(function (root) {
 const X = [], L = []; for (let i = 0, x = 1; i < 255; i++) { X[i] = x; L[x] = i; x <<= 1; if (x & 256) x ^= 285; }
 const mul = (a, b) => (a && b ? X[(L[a] + L[b]) % 255] : 0);
-export function qr(text) {
+function qr(text) {
   const b = [...new TextEncoder().encode(text)], V = [[16, 10], [28, 16], [44, 26]].findIndex(([d]) => b.length + 2 <= d) + 1; if (!V) throw Error("too long");
   const [D, E] = [[16, 10], [28, 16], [44, 26]][V - 1], n = 17 + 4 * V, M = Array.from({ length: n }, () => Array(n).fill(null)); let s = "0100" + b.length.toString(2).padStart(8, "0") + b.map((x) => x.toString(2).padStart(8, "0")).join("") + "0000";
   const d = s.match(/.{8}/g).map((x) => parseInt(x, 2)); for (let i = 0; d.length < D; i++) d.push(i % 2 ? 17 : 236);
@@ -16,3 +17,6 @@ export function qr(text) {
   let k = 0; for (let c = n - 1, up = true; c > 0; c -= 2, up = !up) { if (c === 6) c--; for (let i = 0; i < n; i++) { const y = up ? n - 1 - i : i; for (const x of [c, c - 1]) if (M[y][x] === null) M[y][x] = +(bits[k++] || 0) ^ +((x + y) % 2 === 0); } }
   return `<svg xmlns="http://www.w3.org/2000/svg" class="qr" viewBox="-3 -3 ${n + 6} ${n + 6}" shape-rendering="crispEdges" role="img" aria-label="QR"><path fill="#fff" d="M-3-3h${n + 6}v${n + 6}h-${n + 6}z"/><path fill="#111" d="${M.flatMap((row, y) => row.map((v, x) => (v ? `M${x} ${y}h1v1h-1z` : ""))).join("")}"/></svg>`;
 }
+root.kingQr = qr;
+if (typeof module !== "undefined") module.exports = qr;
+})(typeof window !== "undefined" ? window : globalThis);

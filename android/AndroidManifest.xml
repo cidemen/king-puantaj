@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="app.kingpuantaj">
-  <!-- no permissions at all: the app cannot use the internet -->
+  <!-- only used to let the phones around the table join over the home Wi-Fi (Table.java) -->
+  <uses-permission android:name="android.permission.INTERNET"/>
   <application android:label="King Puantaj" android:icon="@mipmap/icon" android:theme="@style/King" android:allowBackup="true" android:hasCode="true">
     <activity android:name=".Main" android:exported="true" android:launchMode="singleTask" android:screenOrientation="portrait" android:windowSoftInputMode="adjustResize"
       android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode|density|fontScale|locale|layoutDirection">

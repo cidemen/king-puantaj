@@ -27,10 +27,11 @@
 
   // ---------- screens
   const V = {};
+  const offer = (c) => (N && N.hostStart && !P ? btn("hostOn", t("letJoin"), c) : "");   // this Android phone can hold the game for the others
   V.home = () => { const g = live(), on = g && !K.isDone(g);
     return `<main class="home"><div class="fan">${A.plain("2r")}${A.plain("Qm")}${A.king()}</div><h1>King<small>Puantaj</small></h1><p class="tag">${t("tagline")}</p>
       <nav>${on ? `<a class="btn gold" href="#/play">${t("resume")}<small>${g.names.map(esc).join(", ")} · ${g.rounds.length}/20</small></a>` : ""}
-      ${btn("new", t("newGame"), "btn " + (on ? "line" : "gold"))}<a class="btn line" href="#/how">${t("how")}</a>
+      ${btn("new", t("newGame"), "btn " + (on ? "line" : "gold"))}${offer("btn line")}<a class="btn line" href="#/how">${t("how")}</a>
       <div class="row3"><a href="#/history">${t("history")}</a><a href="#/stats">${t("stats")}</a><a href="#/options">${t("options")}</a></div></nav></main>`; };
 
   V.setup = () => { const s = setup ||= { names: ["", "", "", ""], start: null, first4: D.first4, err: "" }, pool = known().filter((n) => !s.names.some((x) => x.trim().toLocaleLowerCase("tr") === n.toLocaleLowerCase("tr"))).slice(0, 8);
@@ -52,7 +53,7 @@
     const i = g.rounds.length, d = K.declarer(g, i), u = K.used(g, d);
     return bar(g, i) + `<main>${strip(g, d)}<section class="turn"><h2>${t("turn", { name: esc(g.names[d]) })}</h2><p class="hint">${t("rightsLeft", { c: 3 - u.ceza, k: 2 - u.koz })}</p></section>
       <div class="grid">${[...K.CEZA, "koz"].map((x) => gcard(g, i, x, "pick")).join("")}</div>
-      ${i ? `<p class="center">${btn("undo", icon(I.undo) + t("undoLast"), "text")}</p>` : ""}</main>` + tabs("play"); };
+      ${i ? `<p class="center">${btn("undo", icon(I.undo) + t("undoLast"), "text")}</p>` : ""}${P ? "" : `<p class="center">${offer("text")}</p>`}</main>` + tabs("play"); };
   const bar = (g, i) => `<header class="top"><a class="round" href="#/" aria-label="${t("home")}">${icon(I.back)}</a><h1>${t("round", { n: i + 1 })} <small>${t("of")}</small></h1><span class="prog"><i style="width:${(i / 20) * 100}%"></i></span></header>`;
 
   function entry(g, i, r, fix) { const G = K.GAMES[r.g], left = K.left(r), ok = K.valid(g, i, r), unit = t("unit." + r.g), d = K.declarer(g, i), pts = K.points(r);
@@ -99,6 +100,7 @@
     const m = $app.querySelector("main"), g = live(), stage = key + (view === "play" && g ? g.rounds.length + (g.draft ? "e" : "p") : ""); if (m && stage === seen) m.scrollTop = y; else if (m) m.classList.add("in"); seen = stage;
     if (keep) { const el = [...$app.querySelectorAll("[data-a]")].find((x) => x.dataset.a === keep[0] && x.dataset.v === keep[1]); if (el && !el.disabled) el.focus({ preventScroll: true }); }
     if (P) P.drawn();
+    if (P && P.phone) return awake(true);
     awake(["play", "sheet", "fix"].includes(view) && g && !K.isDone(g)); }
   let lock = null, want = false;
   async function awake(on) { want = !!on; if (N) return N.awake(want); try { if (want && !lock && navigator.wakeLock && document.visibilityState === "visible") { lock = await navigator.wakeLock.request("screen"); lock.addEventListener("release", () => (lock = null)); } else if (!want && lock) { await lock.release(); } } catch (e) { lock = null; } }
@@ -132,6 +134,7 @@
     askNo() { $ask.close(); }, askYes() { $ask.close(); const f = redo; redo = null; if (f) f(); },
     rematch(v) { const g = D.games.find((x) => x.id === v); setup = { names: g.names.slice(), start: null, first4: g.first4, err: "" }; go("#/setup"); },
     lang(v) { D.lang = v; save(); draw(); }, opt4() { D.first4 = !D.first4; save(); draw(); },
+    hostOn() { try { localStorage.setItem("king.host", Date.now()); sessionStorage.setItem("king.skip", 1); } catch (e) {} location.hash = "#/join"; location.reload(); },
     share(v) { share(D.games.find((x) => x.id === v)); },
   };
   document.addEventListener("click", (e) => { const b = e.target.closest("[data-a]"); if (!b || b.disabled) return; if (b.dataset.a !== "open") e.preventDefault(); if (b.dataset.a !== "undo") $toast.classList.remove("on"); X[b.dataset.a](b.dataset.v); });
@@ -158,6 +161,6 @@
   addEventListener("hashchange", () => { if ($ask.open) $ask.close(); draw(); }); draw();
 })();
 // opening screen: goes away by itself or at a tap
-(function () { const s = document.getElementById("studio"); if (!s) return; let gone = false; const end = () => { if (gone) return; gone = true; s.classList.add("out"); setTimeout(() => s.remove(), 350); }; s.addEventListener("click", end); 
+(function () { const s = document.getElementById("studio"); if (!s) return; try { if (sessionStorage.getItem("king.skip")) { sessionStorage.removeItem("king.skip"); return s.remove(); } } catch (e) {} let gone = false; const end = () => { if (gone) return; gone = true; s.classList.add("out"); setTimeout(() => s.remove(), 350); }; s.addEventListener("click", end); 
   // the time only counts while the screen is in front
   let timer; const tick = () => { clearTimeout(timer); if (document.visibilityState === "visible") { s.classList.add("go"); timer = setTimeout(end, 2400); } }; document.addEventListener("visibilitychange", tick); tick(); })();

@@ -1,13 +1,14 @@
 // King table: this Mac keeps the one shared game, every screen on the home Wi-Fi shows it. No accounts, no internet: node table/server.mjs
 import http from "node:http"; import fs from "node:fs"; import os from "node:os"; import path from "node:path"; import { execFileSync } from "node:child_process"; import { fileURLToPath } from "node:url";
-import { apply, fresh, No } from "./game.mjs"; import { qr } from "./qr.mjs";
+import { createRequire } from "node:module";
+const need = createRequire(import.meta.url), { apply, fresh, No } = need("./rules.js"), qr = need("./qr.js");
 const HERE = path.dirname(fileURLToPath(import.meta.url)), ROOT = path.dirname(HERE), PORT = +process.env.PORT || 5464, FILE = process.env.KING_DATA || path.join(HERE, "data.json"), IDLE = 45 * 60e3;
 const TYPES = { html: "text/html; charset=utf-8", js: "text/javascript; charset=utf-8", css: "text/css; charset=utf-8", svg: "image/svg+xml", woff2: "font/woff2", png: "image/png", webmanifest: "application/manifest+json" };
 const FILES = { "/": "table/index.html", "/board": "table/index.html", ...Object.fromEntries(["engine.js", "words.js", "art.js", "app.js", "style.css", "studio.svg", "fonts/yeseva-latin.woff2", "fonts/yeseva-latin-ext.woff2"].map((f) => ["/" + f, f])), ...Object.fromEntries(["table.js", "table.css", "icon-180.png", "icon-512.png", "app.webmanifest"].map((f) => ["/" + f, "table/" + f])) };
 let S = fresh(); try { S = JSON.parse(fs.readFileSync(FILE, "utf8")); } catch (e) { if (e.code !== "ENOENT") { fs.copyFileSync(FILE, FILE + ".broken-" + Date.now()); } }
 const save = () => { fs.writeFileSync(FILE + ".new", JSON.stringify(S), { mode: 0o600 }); fs.renameSync(FILE + ".new", FILE); };
 const inside = (ip) => /^(127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|169\.254\.)/.test(ip);   // only the home network
-const lan = () => Object.entries(os.networkInterfaces()).filter(([n]) => /^en/.test(n)).sort(([a], [b]) => a.localeCompare(b, "en", { numeric: true })).flatMap(([, a]) => a).filter((a) => a.family === "IPv4" && !a.internal && inside(a.address) && !a.address.startsWith("169.")).map((a) => a.address);
+const lan = () => Object.entries(os.networkInterfaces()).filter(([n]) => (process.platform === "darwin" ? /^en/.test(n) : !/vEthernet|VirtualBox|VMware|docker|^br-|^veth|tun|tap|Tailscale/i.test(n))).sort(([a], [b]) => a.localeCompare(b, "en", { numeric: true })).flatMap(([, a]) => a).filter((a) => a.family === "IPv4" && !a.internal && inside(a.address) && !a.address.startsWith("169.")).map((a) => a.address);
 let name = ""; try { name = execFileSync("scutil", ["--get", "LocalHostName"], { encoding: "utf8" }).trim(); } catch (e) { }
 const local = name ? `${name.toLowerCase()}.local` : "", hosts = () => new Set(["localhost", "127.0.0.1", local, ...lan()].filter(Boolean).map((h) => `${h}:${PORT}`));
 const screens = new Set(); let quiet = Date.now(), last = "";

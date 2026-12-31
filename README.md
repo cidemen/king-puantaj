@@ -5,7 +5,7 @@ A scorekeeper for **King** (Rıfkı), the Turkish card game for four. You play w
 It comes in two versions that share the same scoring code:
 
 - **King Masası (the table):** one computer holds the game, and everyone sees it live on their own phone, iPhone or Android. Guests scan a QR code. Nothing to install, no accounts, no internet needed.
-- **King Puantaj (the Android app):** the same scoresheet for a single phone, as an APK of about 80 KB that asks for no permissions.
+- **King Puantaj (the Android app):** the same scoresheet on one Android phone, in an APK of about 100 KB. That phone can also hold the game for the others, so no computer is needed.
 
 ![The big screen with the scoresheet and the QR code](docs/table.png)
 
@@ -45,6 +45,16 @@ On a Mac, `sh table/make-app.sh` puts a **King Masası** app on the Desktop that
 - Each phone can add King to its home screen. The page shows the steps.
 - The server answers only devices on the local network. Anyone on that Wi-Fi can join, so don't run it on a public one. Only the computer itself can delete games.
 
+## Play without a computer
+
+One Android phone with the app can take the computer's place, and its owner still plays along.
+
+1. In the app, tap **Diğer telefonlar da katılsın** (Let other phones join).
+2. The other phones, iPhone or Android, join the same Wi-Fi or that phone's hotspot and scan the code. They install nothing.
+3. Everyone taps their own name, the owner of the phone too.
+
+Keep King open on that phone: while it is closed, the others wait. Closing the app loses nothing, and the others reconnect when it is opened again. The app's only permission is network access, used for the phones around the table.
+
 ## Build the Android app
 
 `android/build.sh` builds the APK with Google's command-line tools, without Gradle. It was built on a Mac and expects a JDK, build tools 36.0.0 and the Android 36 platform in `~/android-tools`.
@@ -78,11 +88,11 @@ Plain HTML, CSS and JavaScript, with no framework and no dependencies.
 |---|---|
 | `engine.js` | The scoring rules, without any screen code |
 | `app.js`, `words.js`, `art.js`, `style.css` | The screens, texts and drawings, shared by both versions |
-| `table/game.mjs` | What a screen may do to the shared game |
+| `table/rules.js` | What a screen may do to the shared game |
 | `table/server.mjs` | The small server: files, taps and live updates |
 | `table/table.js`, `table/table.css` | The big screen and the player screens |
-| `table/qr.mjs` | The QR code |
-| `android/` | The native shell around the same pages |
+| `table/qr.js` | The QR code |
+| `android/` | The native shell around the same pages, and the small server for when a phone holds the game (`Table.java`) |
 
 Every tap goes to the server with the round it was meant for, so two people tapping at once never count twice.
 
@@ -92,9 +102,10 @@ Every tap goes to the server with the round it was meant for, so two people tapp
 node --test test/engine.test.js test/game.test.mjs   # rules, including thousands of random games
 python test/ui.py OUTDIR                             # the single-phone version, clicked through
 python test/table.py OUTDIR                          # the big screen and four phones playing together
+python test/host.py OUTDIR                           # the Android app holding the game, three phones joining
 ```
 
-The two Python tests need [Playwright](https://playwright.dev/python/) with its Chromium headless shell, and were written for macOS.
+The Python tests need [Playwright](https://playwright.dev/python/) with its Chromium headless shell, and were written for macOS. `host.py` also needs a virtual Android phone with a debug build.
 
 ## Credits
 

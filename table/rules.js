@@ -1,11 +1,12 @@
-// What a screen may do to the shared game. Pure rules, no network: apply(state, message, isHost) changes the state or throws No
-import { createRequire } from "node:module";
-export const K = createRequire(import.meta.url)("../engine.js");
-export class No extends Error {}
+// What a screen may do to the shared game. Pure rules, no network: apply(state, message, isHost) changes the state or throws No.
+// Used by the server on a computer (server.mjs) and by the Android app when that phone holds the game
+(function (root) {
+const K = root.King || require("../engine.js");
+class No extends Error {}
 const need = (x, why = "late") => { if (!x) throw new No(why); };
 const seat = (k) => { need(Number.isInteger(k) && k >= 0 && k < 4, "bad"); return k; };
-export const fresh = () => ({ v: 0, games: [], active: null });
-export function apply(S, m, host = false) {
+const fresh = () => ({ v: 0, games: [], active: null });
+function apply(S, m, host = false) {
   const g = S.games.find((x) => x.id === S.active) || null;
   // a tap counts only for the round its screen was showing, so two people tapping the same thing never do it twice
   const now = () => { need(g && m.id === g.id && m.round === g.rounds.length); return g; };
@@ -40,3 +41,6 @@ export function apply(S, m, host = false) {
   }
   S.v++; return S;
 }
+root.KingRules = { apply, fresh, No, K };
+if (typeof module !== "undefined") module.exports = root.KingRules;
+})(typeof window !== "undefined" ? window : globalThis);

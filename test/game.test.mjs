@@ -1,4 +1,4 @@
-import { test } from "node:test"; import assert from "node:assert"; import { apply, fresh, No, K } from "../table/game.mjs";
+import { test } from "node:test"; import assert from "node:assert"; import { createRequire } from "node:module"; const { apply, fresh, No, K } = createRequire(import.meta.url)("../table/rules.js");
 const start = () => { const S = fresh(); apply(S, { a: "begin", names: ["Baba", "Ayşe", "Mehmet", "Can"], start: 0, prev: null }); const g = () => S.games.find((x) => x.id === S.active); return { S, g, do: (m, h) => apply(S, { id: g().id, round: g().rounds.length, g: g().draft?.g, ...m }, h) }; };
 const no = (f) => assert.throws(f, No);
 test("each player sends their own number; the round saves itself when all four add up", () => { const t = start(); t.do({ a: "pick", g: "el" }); [[0, 5], [1, 0], [2, 4]].forEach(([k, n]) => t.do({ a: "mine", k, n })); assert.equal(t.g().rounds.length, 0); t.do({ a: "mine", k: 3, n: 4 }); assert.deepEqual(t.g().rounds, [{ g: "el", suit: null, c: [5, 0, 4, 4] }]); assert.equal(t.g().draft, null); });
