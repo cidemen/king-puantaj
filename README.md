@@ -78,7 +78,7 @@ The first build creates a signing key in `android/keys/`. Back it up and never c
 | Rıfkı (king of hearts) | 2 | −320 |
 | Koz (trump) | 8 | +50 per trick, 13 tricks |
 
-Each player picks 3 penalty games and 2 trumps. All points add up to 0 and the highest total wins. An option covers tables that allow no trump in the first four games.
+Each player picks 3 penalty games and 2 trumps. All points add up to 0 and the highest total wins. Trump may be chosen from the first game on.
 
 ## How it is built
 

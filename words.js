@@ -17,11 +17,11 @@ window.WORDS = {
     },
     seats: "Masadaki yerler", seatsHint: "İstediğin kişiden başla, onun sağındakiyle devam et: sıra hep sağa geçer.",
     player: "{n}. oyuncu", nameOf: "{n}. oyuncunun adı", starter: "Karo 2 kimde?", starterHint: "İlk oyunu o seçer.", known: "Daha önce oynayanlar",
-    first4: "İlk 4 elde koz yok", first4Hint: "Bazı masalar böyle oynar. Kapalıyken koz her zaman seçilebilir.",
+    
     start: "Oyunu başlat", errEmpty: "Dört ismi de yaz.", errSame: "İsimler farklı olmalı.", errStarter: "Karo 2 kimde, onu seç.",
     round: "{n}. oyun", of: "/ 20", turn: "{name} seçiyor", rightsLeft: "Kalan hak: {c} ceza, {k} koz",
     table: "Masa", sheet: "Puantaj", used: "{n}/2 oynandı",
-    why: { twice: "İki kez oynandı", cezaRight: "Ceza hakkı bitti", kozRight: "Koz hakkı bitti", first4: "İlk 4 elde koz yok" },
+    why: { twice: "İki kez oynandı", cezaRight: "Ceza hakkı bitti", kozRight: "Koz hakkı bitti" },
     pickSuit: "Koz ne?", whoRifki: "Rıfkı kimde kaldı?", howMany: "Kim kaç {unit} aldı?", remaining: "{n} {unit} kaldı", complete: "Tamam, {n} {unit} dağıtıldı", needSuit: "Kozu seç",
     rest: "Kalanı al", less: "{name}: bir azalt", more: "{name}: bir artır", save: "Kaydet", saveEdit: "Düzeltmeyi kaydet", other: "Değiştir", cancel: "Vazgeç",
     saved: "{game} kaydedildi", undo: "Geri al", undone: "Son oyun geri alındı", undoLast: "Son oyunu geri al",
@@ -48,11 +48,11 @@ window.WORDS = {
     },
     seats: "Seats at the table", seatsHint: "Start with anyone, then go on with the player to their right: the turn always passes to the right.",
     player: "Player {n}", nameOf: "Name of player {n}", starter: "Who has the 2 of diamonds?", starterHint: "They choose the first game.", known: "Played before",
-    first4: "No trump in the first 4 rounds", first4Hint: "Some tables play this way. When off, trump can be chosen any time.",
+    
     start: "Start the game", errEmpty: "Fill in all four names.", errSame: "The names must be different.", errStarter: "Choose who has the 2 of diamonds.",
     round: "Round {n}", of: "/ 20", turn: "{name} chooses", rightsLeft: "Left to choose: {c} penalty, {k} trump",
     table: "Table", sheet: "Scoresheet", used: "{n}/2 played",
-    why: { twice: "Played twice", cezaRight: "No penalty games left", kozRight: "No trump games left", first4: "Not in the first 4 rounds" },
+    why: { twice: "Played twice", cezaRight: "No penalty games left", kozRight: "No trump games left" },
     pickSuit: "Which suit is trump?", whoRifki: "Who took the Rıfkı?", howMany: "Who took how many {unit}?", remaining: "{n} {unit} left", complete: "Done, all {n} {unit} given out", needSuit: "Choose the trump suit",
     rest: "Take the rest", less: "{name}: one less", more: "{name}: one more", save: "Save", saveEdit: "Save correction", other: "Change", cancel: "Cancel",
     saved: "{game} saved", undo: "Undo", undone: "Last round undone", undoLast: "Undo last round",
@@ -73,7 +73,7 @@ window.HOWTO = {
     ["Cezada ne atılır?", ["Açılan renkten kartın yoksa elindeki ceza kartını atmak zorundasın: kupa almazda bir kupa, kız almazda bir kız, Rıfkıda kupa papazı gibi.", "Kupa almaz ve Rıfkıda, daha önce kupa düşmediyse kupayla el açılmaz. Elinde yalnızca kupa kaldıysa açabilirsin.", "Bütün ceza kartları alındıysa oyun erken biter, kalan kartlar oynanmaz."], "Kk"],
     ["Koz oyunu", ["Seçen, bir rengi koz yapar. Koz, diğer bütün renkleri yener.", "Açılan renkten kartın yoksa koz atmak zorundasın.", "Koz daha önce atılmadıysa kozla el açılmaz.", "Aldığın her el +50 puan."], "Ar 2m"],
     ["Örnek hesap", ["Kupa almaz oynandı. Ayşe 5, Mehmet 0, Zeynep 6, Can 2 kupa aldı. Toplam 13 kupa, hepsi dağıtıldı.", "Ayşe −150, Mehmet 0, Zeynep −180, Can −60 yazar. Uygulama bunu senin yerine hesaplar.", "Oyun sonunda toplamı 0'ın altında kalan “battı” sayılır. Bu yalnızca bilgi içindir, kazanan yine en yüksek puandır."], ""],
-    ["Masada önce anlaşın", ["Kaynaklar şu konularda ayrılıyor, başlamadan konuşun:", "• Koz ilk 4 elde seçilebilir mi? (Yeni oyun ekranında ayarı var.)", "• Kozda, elinde varsa daha büyük kart atmak zorunlu mu? Çoğu masada zorunlu.", "• Çok kötü bir elde kartlar yeniden dağıtılır mı?", "• Bir kozda bütün elleri almaya “King yapmak” denir. Bazı masalarda özel ödülü vardır."], ""],
+    ["Masada önce anlaşın", ["Kaynaklar şu konularda ayrılıyor, başlamadan konuşun:", "• Kozda, elinde varsa daha büyük kart atmak zorunlu mu? Çoğu masada zorunlu.", "• Çok kötü bir elde kartlar yeniden dağıtılır mı?", "• Bir kozda bütün elleri almaya “King yapmak” denir. Bazı masalarda özel ödülü vardır."], ""],
   ], more: "Daha fazlasını okumak istersen" },
   en: { intro: "King is also called Rıfkı in Turkey. 4 players, 52 cards, 20 rounds: 12 penalty games and 8 trump games. The highest total at the end wins.", steps: [
     ["Deal the cards", ["Take out the jokers and give everyone 13 cards. The ace is highest, then king, queen, jack, 10 and down."], "Am Km Qm Jm 10m"],
@@ -83,7 +83,7 @@ window.HOWTO = {
     ["What to throw in a penalty game", ["If you don't have the suit that was led, you must throw a penalty card if you hold one: a heart in No hearts, a queen in No queens, the king of hearts in Rıfkı.", "In No hearts and Rıfkı you can't lead a heart until one has been played, unless you only have hearts left.", "Once every penalty card has been taken, the round ends early."], "Kk"],
     ["The trump game", ["The chooser makes one suit trump. Trump beats every other suit.", "If you don't have the suit that was led, you must play a trump.", "You can't lead trump until one has been played.", "Each trick you take is +50 points."], "Ar 2m"],
     ["A worked example", ["You played No hearts. Ayşe took 5 hearts, Mehmet 0, Zeynep 6 and Can 2. That is all 13 hearts.", "Ayşe gets −150, Mehmet 0, Zeynep −180 and Can −60. The app does this for you.", "Anyone who ends below 0 is marked “under 0” (battı in Turkish). It is only for information: the highest total still wins."], ""],
-    ["Agree on this first", ["Rule pages disagree on these, so talk about them before you start:", "• Can trump be chosen in the first 4 rounds? (There is a switch on the new game screen.)", "• In a trump game, must you play a higher card if you can? At most tables, yes.", "• Do you deal again after a very bad hand?", "• Taking every trick in a trump game is called “making King”. Some tables give it a special reward."], ""],
+    ["Agree on this first", ["Rule pages disagree on these, so talk about them before you start:", "• In a trump game, must you play a higher card if you can? At most tables, yes.", "• Do you deal again after a very bad hand?", "• Taking every trick in a trump game is called “making King”. Some tables give it a special reward."], ""],
   ], more: "If you want to read more" },
 };
 window.LINKS = [["zipi.games", "https://zipi.games/tr/kurallar/king/", "Türkçe"], ["pagat.com", "https://www.pagat.com/compendium/rifki.html", "English"]];

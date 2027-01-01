@@ -17,7 +17,7 @@ function apply(S, m, host = false) {
       need((m.prev ?? null) === S.active); need(Array.isArray(m.names) && m.names.length === 4, "bad");
       const n = m.names.map((x) => String(x).trim().replace(/\s+/g, " ").slice(0, 12)); need(n.every(Boolean) && new Set(n.map((x) => x.toLocaleLowerCase("tr"))).size === 4, "bad");
       let at = Date.now(); while (S.games.some((x) => x.id === String(at))) at++;
-      const G = K.newGame(n, seat(m.start), !!m.first4, at); S.games.push(G); S.active = G.id; break; }
+      const G = K.newGame(n, seat(m.start), at); S.games.push(G); S.active = G.id; break; }
     case "pick": now(); need(!g.draft && !K.isDone(g) && Object.hasOwn(K.GAMES, m.g) && !K.blocked(g, g.rounds.length, m.g)); g.draft = { g: m.g, suit: null, c: [0, 0, 0, 0], ok: [false, false, false, false] }; break;
     case "unpick": draft(); g.draft = null; break;
     case "suit": { const r = draft(); need(r.g === "koz" && K.SUITS.includes(m.suit), "bad"); r.suit = m.suit; if (r.ok.every(Boolean) && K.valid(g, g.rounds.length, r)) keep(); break; }

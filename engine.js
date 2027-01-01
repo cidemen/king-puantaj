@@ -14,7 +14,7 @@
   const ROUNDS = 20, MAX_CEZA = 3, MAX_KOZ = 2, MAX_TYPE = 2;
   const sum = (a) => a.reduce((x, y) => x + y, 0);
 
-  const newGame = (names, start, first4, now) => ({ id: String(now), at: now, names, start, first4: !!first4, rounds: [], draft: null });
+  const newGame = (names, start, now) => ({ id: String(now), at: now, names, start, rounds: [], draft: null });
   const declarer = (game, i) => (game.start + i) % 4;            // the turn passes to the right: names are stored in that order
   const points = (r) => r.c.map((n) => (n ? n * GAMES[r.g].p : 0));
   const isDone = (game) => game.rounds.length >= ROUNDS;
@@ -33,7 +33,7 @@
   // "" when the game may be chosen in round i, else the reason
   function blocked(game, i, g) {
     const u = used(game, declarer(game, i), i);
-    if (g === "koz") return u.koz >= MAX_KOZ ? "kozRight" : game.first4 && i < 4 ? "first4" : "";
+    if (g === "koz") return u.koz >= MAX_KOZ ? "kozRight" : "";
     if ((u.types[g] || 0) >= MAX_TYPE) return "twice";
     return u.ceza >= MAX_CEZA ? "cezaRight" : "";
   }

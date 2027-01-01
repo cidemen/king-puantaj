@@ -4,7 +4,7 @@
   const P = window.KingTable || null;     // the shared game for several screens (table/), missing in the phone app
   const KEY = "king.v1", COLORS = ["#b3202c", "#1f5f9e", "#17794a", "#b8730c"];
   // ---------- saved data
-  let D = { lang: "tr", first4: false, games: [], active: null };
+  let D = { lang: "tr", games: [], active: null };
   try { const s = localStorage.getItem(KEY); if (s) { try { D = Object.assign(D, JSON.parse(s)); } catch (e) { localStorage.setItem(KEY + ".broken", s); } } } catch (e) {}
   function save() { if (P) return P.keep(D); try { localStorage.setItem(KEY, JSON.stringify(D)); } catch (e) { toast(t("saveFail")); } }
   const live = () => D.games.find((g) => g.id === D.active) || null;
@@ -34,15 +34,13 @@
       ${btn("new", t("newGame"), "btn " + (on ? "line" : "gold"))}${offer("btn line")}<a class="btn line" href="#/how">${t("how")}</a>
       <div class="row3"><a href="#/history">${t("history")}</a><a href="#/stats">${t("stats")}</a><a href="#/options">${t("options")}</a></div></nav></main>`; };
 
-  V.setup = () => { const s = setup ||= { names: ["", "", "", ""], start: null, first4: D.first4, err: "" }, pool = known().filter((n) => !s.names.some((x) => x.trim().toLocaleLowerCase("tr") === n.toLocaleLowerCase("tr"))).slice(0, 8);
+  V.setup = () => { const s = setup ||= { names: ["", "", "", ""], start: null, err: "" }, pool = known().filter((n) => !s.names.some((x) => x.trim().toLocaleLowerCase("tr") === n.toLocaleLowerCase("tr"))).slice(0, 8);
     return head(t("newGame")) + `<main><section><h2>${t("seats")}</h2><p class="hint">${t("seatsHint")}</p>
       <div class="felt"><svg class="arrow" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 82A32 32 0 1 0 18 50"/><path d="M9 42l9 9 9-9"/></svg>
       ${[0, 1, 2, 3].map((i) => `<label class="seat s${i}"><span>${t("player", { n: i + 1 })}</span><input data-i="${i}" maxlength="12" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="${i < 3 ? "next" : "done"}" value="${esc(s.names[i])}" aria-label="${t("nameOf", { n: i + 1 })}"></label>`).join("")}</div>
       ${pool.length ? `<p class="hint">${t("known")}</p><div class="chips">${pool.map((n) => btn("known", esc(n), "chip", n)).join("")}</div>` : ""}</section>
-      <section><h2>${A.mini("2r")} ${t("starter")}</h2><p class="hint">${t("starterHint")}</p><div class="four" role="group">${[0, 1, 2, 3].map((i) => btn("starter", esc(s.names[i].trim() || t("player", { n: i + 1 })), "opt" + (s.start === i ? " on" : ""), i, `aria-pressed="${s.start === i}"`)).join("")}</div></section>
-      <section>${toggle("setup4", t("first4"), t("first4Hint"), s.first4)}</section></main>
+      <section><h2>${A.mini("2r")} ${t("starter")}</h2><p class="hint">${t("starterHint")}</p><div class="four" role="group">${[0, 1, 2, 3].map((i) => btn("starter", esc(s.names[i].trim() || t("player", { n: i + 1 })), "opt" + (s.start === i ? " on" : ""), i, `aria-pressed="${s.start === i}"`)).join("")}</div></section></main>
       <footer>${s.err ? `<p class="err" role="alert">${t(s.err)}</p>` : ""}${btn("begin", t("start"), "btn gold")}</footer>`; };
-  const toggle = (a, label, hint, on) => `<button class="toggle" role="switch" aria-checked="${on}" data-a="${a}"><span><b>${label}</b><small>${hint}</small></span><i></i></button>`;
 
   const strip = (g, cur) => `<div class="strip">${K.totals(g).map((p, k) => `<div class="${k === cur ? "cur" : ""}"><b>${esc(g.names[k])}</b><span class="tot ${cls(p)}">${num(p)}</span>${marks(g, k)}</div>`).join("")}</div>`;
   const tabs = (on) => `<div class="tabs"><a href="#/play" class="${on === "play" ? "on" : ""}">${t("table")}</a><a href="#/sheet" class="${on === "sheet" ? "on" : ""}">${t("sheet")}</a></div>`;
@@ -92,7 +90,7 @@
   V.how = () => { const H = HOWTO[D.lang], links = D.lang === "tr" ? LINKS : [...LINKS].reverse();
     return head(t("how")) + `<main class="how"><p class="intro">${H.intro}</p>${H.steps.map(([title, body, cards], n) => `<section class="paper pad"><h2><i>${n + 1}</i>${title}</h2>${body === "CEZA" ? `<ul class="cz">${K.CEZA.map((x) => `<li><span class="pic">${A.game[x]}</span><div><b>${t("g." + x)}</b><p>${t("rule." + x)}</p></div></li>`).join("")}</ul>` : body.map((p) => `<p>${p}</p>`).join("")}${cards ? `<div class="minis">${cards.split(" ").map(A.mini).join("")}</div>` : ""}</section>`).join("")}
       <section><h2>${H.more}</h2><p class="hint">${t("linksOut")}</p><div class="stackb">${links.map(([n, u, l]) => `<a class="btn line" href="${u}" target="_blank" rel="noopener noreferrer">${n}<small>${l}</small></a>`).join("")}</div></section></main>`; };
-  V.options = () => head(t("options")) + `<main><section><h2>${t("language")}</h2><div class="two" role="group">${[["tr", "Türkçe"], ["en", "English"]].map(([k, n]) => btn("lang", n, "opt" + (D.lang === k ? " on" : ""), k, `aria-pressed="${D.lang === k}"`)).join("")}</div></section><section>${toggle("opt4", t("first4"), t("first4Hint"), D.first4)}</section></main>`;
+  V.options = () => head(t("options")) + `<main><section><h2>${t("language")}</h2><div class="two" role="group">${[["tr", "Türkçe"], ["en", "English"]].map(([k, n]) => btn("lang", n, "opt" + (D.lang === k ? " on" : ""), k, `aria-pressed="${D.lang === k}"`)).join("")}</div></section></main>`;
 
   // ---------- drawing
   function draw() { const [, view = "", arg] = location.hash.split("/"), key = location.hash + "|" + D.lang, f = document.activeElement, keep = f && f.dataset && f.dataset.a ? [f.dataset.a, f.dataset.v] : null, main = $app.querySelector("main"), y = main ? main.scrollTop : 0;
@@ -114,10 +112,9 @@
     new() { setup = null; go("#/setup"); },
     known(v) { const i = setup.names.findIndex((n) => !n.trim()); if (i >= 0) setup.names[i] = v; draw(); },
     starter(v) { setup.start = +v; setup.err = ""; draw(); },
-    setup4() { setup.first4 = !setup.first4; draw(); },
     begin() { const n = setup.names.map((x) => x.trim().replace(/\s+/g, " ")), low = n.map((x) => x.toLocaleLowerCase("tr"));
-      setup.err = n.some((x) => !x) ? "errEmpty" : new Set(low).size < 4 ? "errSame" : setup.start === null ? "errStarter" : ""; if (setup.err) return draw(); if (P) return P.begin(n, setup.start, setup.first4, () => (setup = null));
-      const g = K.newGame(n, setup.start, setup.first4, Date.now()); D.games.push(g); D.active = g.id; setup = null; save(); location.replace("#/play"); },
+      setup.err = n.some((x) => !x) ? "errEmpty" : new Set(low).size < 4 ? "errSame" : setup.start === null ? "errStarter" : ""; if (setup.err) return draw(); if (P) return P.begin(n, setup.start, () => (setup = null));
+      const g = K.newGame(n, setup.start, Date.now()); D.games.push(g); D.active = g.id; setup = null; save(); location.replace("#/play"); },
     pick(v) { const g = live(); if (K.blocked(g, g.rounds.length, v)) return; g.draft = { g: v, suit: null, c: [0, 0, 0, 0] }; save(); draw(); },
     unpick() { live().draft = null; save(); draw(); },
     suit(v) { step((r) => (r.suit = v)); }, more(v) { step((r) => { if (K.left(r) > 0) r.c[v]++; }); }, less(v) { step((r) => { if (r.c[v] > 0) r.c[v]--; }); }, rest(v) { step((r) => (r.c[v] += K.left(r))); },
@@ -132,8 +129,8 @@
     open(v) { const g = D.games.find((x) => x.id === v); if (g && !K.isDone(g)) { D.active = v; save(); } return "link"; },
     del(v) { ask(t("delAsk"), t("delText"), t("del"), () => { D.games = D.games.filter((g) => g.id !== v); if (D.active === v) D.active = null; save(); draw(); }); },
     askNo() { $ask.close(); }, askYes() { $ask.close(); const f = redo; redo = null; if (f) f(); },
-    rematch(v) { const g = D.games.find((x) => x.id === v); setup = { names: g.names.slice(), start: null, first4: g.first4, err: "" }; go("#/setup"); },
-    lang(v) { D.lang = v; save(); draw(); }, opt4() { D.first4 = !D.first4; save(); draw(); },
+    rematch(v) { const g = D.games.find((x) => x.id === v); setup = { names: g.names.slice(), start: null, err: "" }; go("#/setup"); },
+    lang(v) { D.lang = v; save(); draw(); },
     hostOn() { try { localStorage.setItem("king.host", Date.now()); sessionStorage.setItem("king.skip", 1); } catch (e) {} location.hash = "#/join"; location.reload(); },
     share(v) { share(D.games.find((x) => x.id === v)); },
   };

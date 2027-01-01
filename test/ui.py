@@ -42,7 +42,7 @@ with sync_playwright() as p:
     with g.expect_download() as d: act("share")
     d.value.save_as(OUT + "/11-shared.png"); g.click('a[href="#/sheet"]'); g.wait_for_timeout(2700); shot("12-sheet-full"); ok("full sheet: 20 played rows", len(g.query_selector_all("tr.played")) == 20)
     g.goto(URL + "#/stats"); shot("13-stats"); g.goto(URL + "#/history"); shot("14-history"); g.click(".list a"); ok("past game opens", "Kazanan" in g.inner_text("main")); act("rematch"); ok("rematch keeps the names", g.input_value('.seat input[data-i="1"]') == "Mehmet")
-    act("starter", 0); act("setup4"); act("begin"); ok("no trump in the first 4 when switched on", g.is_disabled(".gcard.koz")); shot("15-first4")
+    act("starter", 0); shot("15-setup"); act("begin"); ok("trump can be chosen from the first round", not g.is_disabled(".gcard.koz"))
     g.goto(URL + "#/how"); shot("16-how"); H = g.evaluate("document.querySelector('main').scrollHeight"); g.set_viewport_size({"width": 390, "height": min(4200, H + 80)}); shot("17-how-all"); g.set_viewport_size({"width": 390, "height": 844})
     g.goto(URL + "#/options"); act("lang", "en"); ok("english", "Options" in g.inner_text("#app")); shot("18-options")
     for h in ["", "setup", "play", "sheet", "how", "stats", "history"]:

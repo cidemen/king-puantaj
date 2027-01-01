@@ -27,7 +27,7 @@
   const at = () => { const g = R.live(); return g ? g.id + "/" + g.rounds.length : ""; };
   // ---------- this phone holds the game
   let G = null, others = []; P.phone = PHONE; P.joined = () => (S.phones ? t("phones", { n: S.phones }) : "");
-  const persist = () => { try { localStorage.setItem("king.v1", JSON.stringify({ lang: R.D.lang, first4: R.D.first4, games: G.games, active: G.active })); } catch (e) { R.toast(R.t("saveFail")); } };
+  const persist = () => { try { localStorage.setItem("king.v1", JSON.stringify({ lang: R.D.lang, games: G.games, active: G.active })); } catch (e) { R.toast(R.t("saveFail")); } };
   const push = () => { const k = R.live() ? seat() : -1, a = N.address(), v = JSON.stringify({ v: G.v, games: G.games, active: G.active, on: [0, 1, 2, 3].map((i) => i === k || others.some((o) => o.seat === i && o.game === G.active)), phones: others.length, url: a ? "http://" + a : "", local: "", phone: true }); N.publish(v); take(JSON.parse(v)); };
   const act = (body, host) => { const old = JSON.stringify(G); try { window.KingRules.apply(G, JSON.parse(body), host); } catch (e) { G = JSON.parse(old); return e instanceof window.KingRules.No ? 409 : 400; } persist(); setTimeout(push); return 200; };
   if (PHONE) { window.kingDo = (body) => act(body, false); window.kingScreens = (L) => { others = L; push(); }; document.head.insertAdjacentHTML("beforeend", '<link rel="stylesheet" href="table/table.css">'); }
@@ -35,7 +35,7 @@
   async function send(m, quiet) { const g = R.live();
     const body = JSON.stringify({ ...(g ? { id: g.id, round: g.rounds.length, g: g.draft && g.draft.g } : {}), ...m });
     try { const r = PHONE ? ((s) => ({ ok: s === 200, status: s }))(act(body, true)) : await fetch("/do", { method: "POST", headers: { "Content-Type": "application/json" }, body }); if (r.ok) return true; if (!quiet) R.toast(t(r.status === 409 ? "late" : "failed")); } catch (e) { R.toast(t("failed")); } return false; }
-  P.begin = async (names, start, first4, ok) => { if (await send({ a: "begin", names, start, first4, prev: S.active })) { ok(); location.replace("#/play"); } };
+  P.begin = async (names, start, ok) => { if (await send({ a: "begin", names, start, prev: S.active })) { ok(); location.replace("#/play"); } };
   P.fix = async (i, r, ok) => { const g = R.live(); if (await send({ a: "fix", i, r, was: JSON.stringify(g.rounds[i]) })) { ok(); R.toast(t("saved", { game: R.t("g." + r.g) })); R.go("#/sheet"); } };
   // the finished sheet: on this kind of page a phone can't open its share menu, so the picture is shown to press and hold
   P.picture = (blob, file) => { if (HOST || PHONE || (navigator.canShare && navigator.canShare({ files: [file] }))) return false; const u = URL.createObjectURL(blob); $("pic").innerHTML = `<p>${t("hold")}</p><img alt="" src="${u}"><button class="btn gold">${t("close")}</button>`; $("pic").querySelector("button").onclick = () => { $("pic").close(); URL.revokeObjectURL(u); }; $("pic").showModal(); return true; };
