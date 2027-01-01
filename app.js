@@ -2,7 +2,7 @@
   const K = window.King, A = window.Art, $app = document.getElementById("app"), $toast = document.getElementById("toast"), $ask = document.getElementById("ask");
   const N = window.AndroidKing || null;   // the Android shell (android/), missing in a browser
   const P = window.KingTable || null;     // the shared game for several screens (table/), missing in the phone app
-  const KEY = "king.v1", COLORS = ["#b3202c", "#1f5f9e", "#17794a", "#b8730c"];
+  const KEY = "king.v1";
   // ---------- saved data
   // kept twice on Android: the web engine writes its own storage late, so the app also writes a file at once. The newest copy wins
   let D = { lang: "tr", games: [], active: null }, hurt = false;
@@ -84,14 +84,11 @@
   const fixNames = (g) => `<p class="center">${btn("names", t("fixNames"), "text", g.id)}</p>`;
   V.fix = () => { const g = edit && game(edit.id); if (!g || !g.rounds[edit.i]) { setTimeout(() => go("#/sheet")); return ""; } return entry(g, edit.i, edit.r, edit.from); };
 
-  function graph(g) { const run = K.running(g), all = run.flat(), hi = Math.max(100, ...all), lo = Math.min(-100, ...all), X = (i) => 8 + (i / 20) * 232, Y = (p) => 8 + ((hi - p) / (hi - lo)) * 144, ends = run.at(-1).map((p, k) => ({ k, y: Y(p) })).sort((a, b) => a.y - b.y);
-    ends.forEach((e, i) => { if (i) e.y = Math.max(e.y, ends[i - 1].y + 13); }); for (let i = 3, lim = 156; i >= 0; i--, lim -= 13) ends[i].y = Math.min(ends[i].y, lim);   // names beside the lines, never on top of each other
-    return `<svg class="graph" viewBox="0 0 320 160" role="img" aria-label="${t("graph")}"><path d="M8 ${Y(0)}H240" class="zero"/>${g.names.map((_, k) => `<path d="M${run.map((r, i) => X(i).toFixed(1) + " " + Y(r[k]).toFixed(1)).join("L")}" stroke="${COLORS[k]}"/><circle cx="${X(run.length - 1)}" cy="${Y(run.at(-1)[k])}" r="3.5" fill="${COLORS[k]}"/>`).join("")}${ends.map((e) => `<text x="250" y="${(e.y + 4).toFixed(1)}" fill="${COLORS[e.k]}">${esc(g.names[e.k])}</text>`).join("")}</svg>`; }
   const awards = (g) => K.awards(g).map((a) => [t("aw." + a.k), t("awt." + a.k, { who: a.who, n: a.n, game: a.g ? t("g." + a.g) : "", p: num(a.p || 0), low: num(a.low || 0) })]);
   const result = (g) => { const R = K.ranking(g), win = R.filter((r) => r.place === 1);
     return `<section class="crown">${A.king()}<div><p>${t(win.length > 1 ? "winners" : "winner")}</p><h2>${win.map((w) => esc(w.name)).join(", ")}</h2><strong>${num(win[0].total)}</strong></div></section>
-      <ol class="rank">${R.map((r) => `<li><i style="background:${COLORS[r.k]}"></i><span>${t("place", { n: r.place })}</span><b>${esc(r.name)}</b>${r.total < 0 ? `<u>${t("under")}</u>` : ""}<em class="${cls(r.total)}">${num(r.total)}</em></li>`).join("")}</ol>
-      <section><h2>${t("graph")}</h2><div class="paper pad">${graph(g)}</div></section><section><h2>${t("aw.title")}</h2><dl class="paper pad aw">${awards(g).map(([a, b]) => `<div><dt>${a}</dt><dd>${esc(b)}</dd></div>`).join("")}</dl></section>`; };
+      <ol class="rank">${R.map((r) => `<li><span>${t("place", { n: r.place })}</span><b>${esc(r.name)}</b>${r.total < 0 ? `<u>${t("under")}</u>` : ""}<em class="${cls(r.total)}">${num(r.total)}</em></li>`).join("")}</ol>
+      <section><h2>${t("aw.title")}</h2><dl class="paper pad aw">${awards(g).map(([a, b]) => `<div><dt>${a}</dt><dd>${esc(b)}</dd></div>`).join("")}</dl></section>`; };
   V.end = (g) => head(t("finished")) + `<main>${result(g)}<div class="stackb">${btn("rematch", t("rematch"), "btn gold", g.id)}${btn("share", t("share"), "btn line", g.id)}<a class="btn line" href="#/sheet">${t("sheet")}</a></div><p class="center">${btn("undo", icon(I.undo) + t("undoLast"), "text")}</p></main><div class="fete" aria-hidden="true">${Array.from({ length: 22 }, (_, i) => `<i style="left:${(i * 37) % 100}%;animation-delay:${((i * 53) % 90) / 100}s;--r:${(i * 97) % 360}deg">${A.suit(K.SUITS[i % 4])}</i>`).join("")}</div>`;
 
   V.history = () => { const L = D.games.slice().sort((a, b) => b.at - a.at);

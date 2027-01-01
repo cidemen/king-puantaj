@@ -20,7 +20,7 @@ It comes in two versions that share the same scoring code:
 - Lets one person enter everything instead, on the computer or on any phone. No phones are needed to play.
 - Shows the points still to be played: *Kalan ceza* starts at −5200, *Kalan koz* at +5200, and both end at 0.
 - Takes a number in one tap (0 to 13) and works out the fourth player's. Everyone's total stays in view during a hand.
-- Ends with the winner, a graph of the evening and its awards: the trump king, the hardest hit, the biggest comeback.
+- Ends with the winner and the awards of the evening: the trump king, the hardest hit, the biggest comeback.
 - Undo, corrections to any round, also after the game, and to names and who started. Game history, player statistics, a rematch button, and the finished sheet as a picture.
 - Saves after every tap. On Android the games survive even if the phone dies right after one. A backup file moves them to a new phone.
 - Turkish and English, with a How to play section for beginners.

@@ -49,7 +49,7 @@ try:
         F[0].wait_for_timeout(300); tot = m.eval_on_selector_all(".rank em", "a=>a.map(e=>+e.textContent.replace('−','-'))"); ok("whole game, all phones see the winner", sum(tot) == 0 and all("Kazanan" in f.inner_text("#app") for f in F), tot); m.wait_for_timeout(300); m.screenshot(path=T + "/end.png")
         F[0].click("[data-a=share]"); F[0].wait_for_selector("#pic img"); F[0].click("#pic button"); ok("sheet picture opens on a phone", True); ok("a phone can't delete games", "del" not in F[0].evaluate("location.hash='#/history',''") and not F[0].is_visible(".list .round"))
         F[2].evaluate("location.hash='#/add'"); F[2].wait_for_timeout(1500); ok("add-to-phone steps", "Ana Ekrana Ekle" in F[2].inner_text("main")); print("     icon address:", re.sub(r"[^/]*\.local", "NAME.local", F[2].url)); F[2].screenshot(path=T + "/add.png"); ok("still the same player there", F[2].evaluate("JSON.parse(localStorage['king.table']).me") == "Mehmet")
-        w = [f.evaluate("[...document.querySelectorAll('#app *')].filter(e=>!e.closest('svg')&&!e.closest('.graph')&&e.getBoundingClientRect().right>innerWidth+1).length") for f in F]; ok("nothing sticks out on small phones", w == [0] * 4, w); ok("no page errors", not er, er[:3])
+        w = [f.evaluate("[...document.querySelectorAll('#app *')].filter(e=>!e.closest('svg')&&e.getBoundingClientRect().right>innerWidth+1).length") for f in F]; ok("nothing sticks out on small phones", w == [0] * 4, w); ok("no page errors", not er, er[:3])
 except Exception: m.screenshot(path=T + "/stuck.png"); print(json.load(open(T + "/kt.json"))["games"][-1]); raise
 finally: s.kill()
 print("ALL OK" if not bad else f"{len(bad)} FAILED"); sys.exit(bool(bad))
