@@ -50,3 +50,11 @@ test("points still to be played: start at -5200 and +5200, shrink with each game
   g.rounds.push({ g: "koz", suit: "maca", c: [13, 0, 0, 0] }); assert.deepEqual([K.remaining(g, "ceza"), K.remaining(g, "koz")], [-4880, 4550]);
   for (let s = 1; s < 50; s++) { const d = play(s); assert(K.remaining(d, "ceza") === 0 && K.remaining(d, "koz") === 0); }
 });
+
+test("damaged games are left out, good ones stay, half-entered rounds are completed", () => {
+  const g = play(3), h = K.newGame(["A", "B", "C", "D"], 0, 9); h.draft = { g: "el", suit: null, c: [1, 0, 0, 0] };
+  const c = K.clean({ games: [g, h, null, { id: "7", names: ["a"] }, { ...g, id: "8", rounds: [{ g: "zz", c: [1, 1, 1, 1] }] }, { ...g, id: '"><b>' }], lang: "xx", active: "9" });
+  assert.equal(c.games.length, 2); assert.equal(c.bad, 4); assert.equal(c.lang, "tr"); assert.equal(c.active, "9"); assert.deepEqual(c.games[1].draft.ok, [false, false, false, false]);
+  for (const x of [null, 5, "a", [], { games: null }]) assert.equal(K.clean(x).bad, 1); assert.equal(K.clean({ lang: "en" }).bad, 0);
+});
+test("another starter only when everyone keeps to 3 ceza and 2 koz", () => { const g = play(5); assert(K.refit(g, g.start)); const h = K.newGame(["A", "B", "C", "D"], 0, 1); assert(K.refit(h, 3)); });

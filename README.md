@@ -19,7 +19,10 @@ It comes in two versions that share the same scoring code:
 - Lets each player enter their own number on their phone. The round saves itself once all four are in and add up. If they don't, everyone sees how many are missing or too many.
 - Lets one person enter everything instead, on the computer or on any phone. No phones are needed to play.
 - Shows the points still to be played: *Kalan ceza* starts at −5200, *Kalan koz* at +5200, and both end at 0.
-- Undo, corrections to any past round, game history, player statistics, a rematch button, and the finished sheet as a picture.
+- Takes a number in one tap (0 to 13) and works out the fourth player's. Everyone's total stays in view during a hand.
+- Ends with the winner, a graph of the evening and its awards: the trump king, the hardest hit, the biggest comeback.
+- Undo, corrections to any round, also after the game, and to names and who started. Game history, player statistics, a rematch button, and the finished sheet as a picture.
+- Saves after every tap. On Android the games survive even if the phone dies right after one. A backup file moves them to a new phone.
 - Turkish and English, with a How to play section for beginners.
 
 ## Play on several phones
@@ -103,10 +106,11 @@ node --test test/engine.test.js test/game.test.mjs   # rules, including thousand
 python test/ui.py OUTDIR                             # the single-phone version, clicked through
 python test/table.py OUTDIR                          # the big screen and four phones playing together
 python test/host.py OUTDIR                           # the Android app holding the game, three phones joining
+python test/phone.py OUTDIR                          # the Android app alone: killed mid-game, backup, large text
 python test/menu.py OUTDIR                           # the menu before, during and after sharing
 ```
 
-The Python tests need [Playwright](https://playwright.dev/python/) with its Chromium headless shell, and were written for macOS. `host.py` also needs a virtual Android phone with a debug build.
+The Python tests need [Playwright](https://playwright.dev/python/) with its Chromium headless shell, and were written for macOS. `host.py` and `phone.py` also need a virtual Android phone with a debug build.
 
 ## Credits
 

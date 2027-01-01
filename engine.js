@@ -44,6 +44,26 @@
       && (r.g !== "koz" || SUITS.includes(r.suit)) && !blocked(game, i, r.g);
   }
 
+  // may another player have started? each must still come out at 3 ceza and 2 koz at most
+  const refit = (game, start) => [0, 1, 2, 3].every((k) => { const u = used({ ...game, start }, k); return u.ceza <= MAX_CEZA && u.koz <= MAX_KOZ; });
+  // would this correction make the half-entered round impossible?
+  const drops = (game, i, r) => !!game.draft && !!blocked({ ...game, rounds: game.rounds.map((x, n) => (n === i ? r : x)) }, game.rounds.length, game.draft.g);
+
+  // ---------- saved data: take only what makes sense, so one damaged game never costs the others
+  const counts = (r) => !!r && typeof r === "object" && Object.keys(GAMES).includes(r.g) && Array.isArray(r.c) && r.c.length === 4 && r.c.every((n) => Number.isInteger(n) && n >= 0 && n <= GAMES[r.g].n);
+  const bare = (r) => ({ g: r.g, suit: r.g === "koz" && SUITS.includes(r.suit) ? r.suit : null, c: r.c.slice() });
+  const part = (r) => (counts(r) ? { ...bare(r), ok: [0, 1, 2, 3].map((k) => !!(r.ok && r.ok[k])), ...(r.back ? { back: true } : {}) } : null);   // a half-entered round
+  function sound(g) {
+    if (!g || typeof g !== "object" || !/^\d{1,20}$/.test(g.id) || !Array.isArray(g.names) || g.names.length !== 4 || !g.names.every((n) => typeof n === "string" && n.trim())) return null;
+    if (![0, 1, 2, 3].includes(g.start) || !Array.isArray(g.rounds) || g.rounds.length > ROUNDS || !g.rounds.every((r) => counts(r) && left(r) === 0 && (r.g !== "koz" || SUITS.includes(r.suit)))) return null;
+    const G = { id: String(g.id), at: Number.isFinite(g.at) ? g.at : +g.id, names: g.names.map((n) => n.trim().slice(0, 12)), start: g.start, rounds: g.rounds.map(bare), draft: null };
+    if (!isDone(G)) G.draft = part(g.draft); return G;
+  }
+  function clean(x) {
+    const ok = !!x && typeof x === "object", all = ok && Array.isArray(x.games) ? x.games : [], games = all.map(sound).filter(Boolean);
+    return { lang: ok && x.lang === "en" ? "en" : "tr", games, active: ok && games.some((g) => g.id === x.active) ? x.active : null, at: ok && Number.isFinite(x.at) ? x.at : 0, bad: ok && Array.isArray(x.games) ? all.length - games.length : ok && x.games === undefined && !Array.isArray(x) ? 0 : 1 };
+  }
+
   function totals(game, kind) {
     const t = [0, 0, 0, 0];
     for (const r of game.rounds) if (!kind || (kind === "koz") === (r.g === "koz")) points(r).forEach((p, k) => (t[k] += p));
@@ -61,6 +81,15 @@
   function ranking(game) {
     const t = totals(game);
     return t.map((p, k) => ({ k, name: game.names[k], total: p, place: 1 + t.filter((x) => x > p).length })).sort((a, b) => a.place - b.place || a.k - b.k);
+  }
+  // the talk of the evening, from a finished game
+  function awards(game) {
+    const out = [], run = running(game), who = (f) => game.names.filter((_, k) => f(k)).join(", "), all = totals(game);
+    const best = Math.max(0, ...game.rounds.filter((r) => r.g === "koz").flatMap((r) => r.c)); if (best) out.push({ k: "koz", who: who((k) => game.rounds.some((r) => r.g === "koz" && r.c[k] === best)), n: best });
+    const two = [0, 1, 2, 3].find((k) => sum(game.rounds.filter((r) => r.g === "rifki").map((r) => r.c[k])) > 1); if (two !== undefined) out.push({ k: "rifki", who: game.names[two] });
+    let worst = null; for (const r of game.rounds) points(r).forEach((p, k) => { if (p < 0 && (!worst || p < worst.p)) worst = { k: "worst", who: game.names[k], g: r.g, p }; }); if (worst) out.push(worst);
+    const rise = [0, 1, 2, 3].map((k) => { const low = Math.min(...run.map((t) => t[k])); return { k: "back", who: game.names[k], low, p: all[k] }; }).sort((a, b) => b.p - b.low - (a.p - a.low))[0]; if (rise.p - rise.low >= 300) out.push(rise);
+    return out;
   }
   // the paper sheet: 12 ceza rows (each type twice), then 8 koz rows; `i` is the round that fills the row
   function sheet(game) {
@@ -81,6 +110,6 @@
     return Object.values(by).sort((a, b) => b.wins - a.wins || b.points / b.games - a.points / a.games);
   }
 
-  root.King = { GAMES, CEZA, SUITS, ROUNDS, MAX_CEZA, MAX_KOZ, newGame, declarer, points, isDone, used, blocked, left, valid, totals, remaining, running, ranking, sheet, stats, sum };
+  root.King = { GAMES, CEZA, SUITS, ROUNDS, MAX_CEZA, MAX_KOZ, newGame, declarer, points, isDone, used, blocked, left, valid, refit, drops, part, clean, awards, totals, remaining, running, ranking, sheet, stats, sum };
   if (typeof module !== "undefined") module.exports = root.King;
 })(typeof window !== "undefined" ? window : globalThis);

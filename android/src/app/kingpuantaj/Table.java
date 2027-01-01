@@ -112,7 +112,7 @@ class Table {
         String text;
         synchronized (news) {
           if (version == sent || last.isEmpty()) try { news.wait(3000); } catch (InterruptedException e) { return; }
-          text = version == sent || last.isEmpty() ? "event: beat\ndata: 1\n\n" : "data: " + last + "\n\n";
+          text = version == sent || last.isEmpty() ? "event: beat\ndata: " + System.currentTimeMillis() + "\n\n" : "data: " + last + "\n\n";
           sent = version;
         }
         out.write(text.getBytes(StandardCharsets.UTF_8));
