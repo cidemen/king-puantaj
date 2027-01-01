@@ -27,7 +27,7 @@
 
   // ---------- screens
   const V = {};
-  const offer = (c) => (N && N.hostStart && !P ? btn("hostOn", t("letJoin"), c) : "");   // this Android phone can hold the game for the others
+  const offer = (c) => (P && P.phone ? `<a class="${c}" href="#/join">${t("letJoin")}${P.joined() ? `<small>${P.joined()}</small>` : ""}</a>` : N && N.hostStart && !P ? btn("hostOn", t("letJoin"), c) : "");   // this Android phone can hold the game for the others
   V.home = () => { const g = live(), on = g && !K.isDone(g);
     return `<main class="home"><div class="fan">${A.plain("2r")}${A.plain("Qm")}${A.king()}</div><h1>King<small>Puantaj</small></h1><p class="tag">${t("tagline")}</p>
       <nav>${on ? `<a class="btn gold" href="#/play">${t("resume")}<small>${g.names.map(esc).join(", ")} · ${g.rounds.length}/20</small></a>` : ""}

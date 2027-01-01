@@ -103,6 +103,7 @@ node --test test/engine.test.js test/game.test.mjs   # rules, including thousand
 python test/ui.py OUTDIR                             # the single-phone version, clicked through
 python test/table.py OUTDIR                          # the big screen and four phones playing together
 python test/host.py OUTDIR                           # the Android app holding the game, three phones joining
+python test/menu.py OUTDIR                           # the menu before, during and after sharing
 ```
 
 The Python tests need [Playwright](https://playwright.dev/python/) with its Chromium headless shell, and were written for macOS. `host.py` also needs a virtual Android phone with a debug build.
